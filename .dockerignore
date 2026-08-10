@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+.git
+.github
+.husky
+.vscode
+.idea
+*.log
+npm-debug.log*
+.env*.local
+.DS_Store
+Dockerfile
+Dockerfile.dev
+docker-compose.yml
+docker-compose.dev.yml

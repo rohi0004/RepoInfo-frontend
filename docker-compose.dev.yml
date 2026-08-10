@@ -1,0 +1,13 @@
+services:
+  repoinfo-web-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: repoinfo-web-dev
+    ports:
+      - "5173:5173"
+    env_file: .env.development
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
