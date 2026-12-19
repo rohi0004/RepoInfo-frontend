@@ -25,6 +25,7 @@ export const QUERY_KEYS = {
   METRICS: "metrics",
   CONVERSATIONS: "conversations",
   MESSAGES: "messages",
+  ANALYTICS: "analytics",
   USER: "user",
   NOTIFICATIONS: "notifications",
 } as const;

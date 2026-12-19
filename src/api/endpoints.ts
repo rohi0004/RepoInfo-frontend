@@ -53,4 +53,5 @@ export const ENDPOINTS = {
     PLANS: "/billing/plans",
     SUBSCRIPTION: "/billing/subscription",
   },
+  ANALYTICS: "/analytics",
 } as const;

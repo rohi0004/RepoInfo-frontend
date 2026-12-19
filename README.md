@@ -2,6 +2,8 @@
 
 RepoInfo is an AI-powered repository analysis and chat platform. It lets users connect a code repository, get an automated breakdown of its structure and health, and converse with an AI assistant that has context on the codebase to answer questions, summarize modules, and surface insights.
 
+The analytics dashboard uses backend usage rollups to chart repository analyses and chat messages, with selectable 7-, 30-, and 90-day periods.
+
 ## Tech Stack
 
 - [React 19](https://react.dev/) with [TypeScript](https://www.typescriptlang.org/)
@@ -71,38 +73,38 @@ To develop against local mock data instead of a live backend, set `VITE_ENABLE_M
 
 ## Available Scripts
 
-| Script                | Description                                              |
-| --------------------- | ---------------------------------------------------------|
-| `npm run dev`          | Start the Vite dev server with HMR                        |
+| Script                 | Description                                                      |
+| ---------------------- | ---------------------------------------------------------------- |
+| `npm run dev`          | Start the Vite dev server with HMR                               |
 | `npm run build`        | Type-check (`tsc -b`) and build the production bundle to `dist/` |
-| `npm run preview`      | Serve the built `dist/` locally on `0.0.0.0:5173`          |
-| `npm run lint`         | Run ESLint with zero warnings tolerated                    |
-| `npm run lint:fix`     | Run ESLint and auto-fix issues                             |
-| `npm run format`       | Format the codebase with Prettier                          |
-| `npm run format:check` | Check formatting without writing changes                   |
-| `npm run typecheck`    | Run the TypeScript compiler in no-emit mode                |
-| `npm run test`         | Run the test suite once with Vitest                        |
-| `npm run test:watch`   | Run tests in watch mode                                    |
-| `npm run docker:build` | Build the production Docker image                          |
-| `npm run docker:dev`   | Start the development container (hot-reload) via Compose   |
-| `npm run docker:prod`  | Start the production container via Compose (detached)      |
+| `npm run preview`      | Serve the built `dist/` locally on `0.0.0.0:5173`                |
+| `npm run lint`         | Run ESLint with zero warnings tolerated                          |
+| `npm run lint:fix`     | Run ESLint and auto-fix issues                                   |
+| `npm run format`       | Format the codebase with Prettier                                |
+| `npm run format:check` | Check formatting without writing changes                         |
+| `npm run typecheck`    | Run the TypeScript compiler in no-emit mode                      |
+| `npm run test`         | Run the test suite once with Vitest                              |
+| `npm run test:watch`   | Run tests in watch mode                                          |
+| `npm run docker:build` | Build the production Docker image                                |
+| `npm run docker:dev`   | Start the development container (hot-reload) via Compose         |
+| `npm run docker:prod`  | Start the production container via Compose (detached)            |
 
 ## Environment Variables
 
 Documented from `.env.example`:
 
-| Variable                       | Description                                              | Example                                |
-| ------------------------------ | ---------------------------------------------------------| ----------------------------------------|
-| `VITE_APP_NAME`                 | Display name of the application                          | `RepoInfo`                               |
-| `VITE_APP_URL`                  | Public URL the frontend is served from                    | `http://localhost:5173`                  |
-| `VITE_API_BASE_URL`             | Base URL for backend API requests                         | `http://localhost:4000/api/v1`           |
-| `VITE_API_TIMEOUT`              | Axios request timeout in milliseconds                     | `30000`                                  |
-| `VITE_ENABLE_MOCKS`             | Toggle local mock service layer instead of live API calls | `true`                                    |
-| `VITE_GITHUB_OAUTH_CLIENT_ID`   | OAuth client ID for "Sign in with GitHub"                 | `your_github_oauth_client_id`            |
-| `VITE_GOOGLE_OAUTH_CLIENT_ID`   | OAuth client ID for "Sign in with Google"                 | `your_google_oauth_client_id`            |
-| `VITE_SENTRY_DSN`               | Sentry DSN for error reporting (blank disables Sentry)    | *(empty)*                                |
-| `VITE_POSTHOG_KEY`              | PostHog project API key for analytics (blank disables it) | *(empty)*                                |
-| `VITE_MAX_UPLOAD_SIZE_MB`       | Maximum allowed upload size, in megabytes                 | `25`                                      |
+| Variable                      | Description                                               | Example                        |
+| ----------------------------- | --------------------------------------------------------- | ------------------------------ |
+| `VITE_APP_NAME`               | Display name of the application                           | `RepoInfo`                     |
+| `VITE_APP_URL`                | Public URL the frontend is served from                    | `http://localhost:5173`        |
+| `VITE_API_BASE_URL`           | Base URL for backend API requests                         | `http://localhost:4000/api/v1` |
+| `VITE_API_TIMEOUT`            | Axios request timeout in milliseconds                     | `30000`                        |
+| `VITE_ENABLE_MOCKS`           | Toggle local mock service layer instead of live API calls | `true`                         |
+| `VITE_GITHUB_OAUTH_CLIENT_ID` | OAuth client ID for "Sign in with GitHub"                 | `your_github_oauth_client_id`  |
+| `VITE_GOOGLE_OAUTH_CLIENT_ID` | OAuth client ID for "Sign in with Google"                 | `your_google_oauth_client_id`  |
+| `VITE_SENTRY_DSN`             | Sentry DSN for error reporting (blank disables Sentry)    | _(empty)_                      |
+| `VITE_POSTHOG_KEY`            | PostHog project API key for analytics (blank disables it) | _(empty)_                      |
+| `VITE_MAX_UPLOAD_SIZE_MB`     | Maximum allowed upload size, in megabytes                 | `25`                           |
 
 Copy `.env.example` to `.env` (or use the provided `.env.development` / `.env.production`) and adjust values as needed.
 

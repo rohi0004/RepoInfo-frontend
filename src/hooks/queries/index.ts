@@ -7,3 +7,4 @@ export * from "./useChatStream";
 export * from "./useSuggestedPrompts";
 export * from "./useNotifications";
 export * from "./useBilling";
+export * from "./useAnalytics";

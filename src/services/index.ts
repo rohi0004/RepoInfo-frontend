@@ -5,3 +5,4 @@ export * from "./user.service";
 export * from "./settings.service";
 export * from "./notification.service";
 export * from "./billing.service";
+export * from "./analytics.service";

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { StatsCard } from "@/components/ui/StatsCard";
 import {
@@ -8,7 +8,6 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/Card";
-import { Tooltip } from "@/components/ui/Tooltip";
 import {
   Table,
   TableBody,
@@ -18,25 +17,19 @@ import {
   TableRow,
 } from "@/components/ui/Table";
 import { PageLoader } from "@/components/loading/PageLoader";
-import { useRepositories, useConversations } from "@/hooks/queries";
+import { useAnalytics, useRepositories, useConversations } from "@/hooks/queries";
 import { useAppSelector } from "@/store/hooks";
-import { formatNumberCompact } from "@/lib/format";
+import { formatCurrency, formatNumberCompact } from "@/lib/format";
 import { LANGUAGE_COLORS } from "@/constants";
 
-const WEEKLY_ACTIVITY = [
-  { day: "Mon", conversations: 8 },
-  { day: "Tue", conversations: 14 },
-  { day: "Wed", conversations: 11 },
-  { day: "Thu", conversations: 19 },
-  { day: "Fri", conversations: 23 },
-  { day: "Sat", conversations: 7 },
-  { day: "Sun", conversations: 5 },
-];
-
 export default function AnalyticsPage() {
+  const [days, setDays] = useState(30);
   const { data: repositories, isLoading } = useRepositories();
   const { data: conversations } = useConversations();
+  const analyticsQuery = useAnalytics(days);
   const favoriteCount = useAppSelector((state) => state.repository.favoriteIds.length);
+  const analytics = analyticsQuery.data;
+  const series = analytics?.series ?? [];
 
   const languageTotals = useMemo(() => {
     const totals = new Map<string, number>();
@@ -58,9 +51,38 @@ export default function AnalyticsPage() {
     [repositories],
   );
 
-  const maxActivity = Math.max(...WEEKLY_ACTIVITY.map((d) => d.conversations));
+  const periodRepositories = series.reduce(
+    (sum, point) => sum + point.repositoriesAnalyzed,
+    0,
+  );
+  const periodMessages = series.reduce((sum, point) => sum + point.chatMessagesSent, 0);
+  const periodRequests = series.reduce((sum, point) => sum + point.apiRequests, 0);
+  const maxActivity = Math.max(
+    1,
+    ...series.flatMap((point) => [point.repositoriesAnalyzed, point.chatMessagesSent]),
+  );
+  const dateFormatter = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading || analyticsQuery.isLoading) return <PageLoader />;
+  if (analyticsQuery.isError || !analytics) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Analytics"
+          description="Usage trends across your repositories and conversations."
+        />
+        <Card role="alert">
+          <CardContent className="text-sm text-danger">
+            Usage analytics could not be loaded. Refresh the page to try again.
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -82,29 +104,94 @@ export default function AnalyticsPage() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Weekly conversation activity</CardTitle>
-          <CardDescription>
-            Number of AI conversations started per day, last 7 days.
-          </CardDescription>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <CardTitle>Usage activity</CardTitle>
+            <CardDescription>
+              Repository analyses and chat messages over the selected period.
+            </CardDescription>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-text-secondary">
+            <span>Period</span>
+            <select
+              aria-label="Analytics period"
+              className="rounded-md border border-border bg-bg-surface px-2 py-1.5 text-text-primary"
+              value={days}
+              onChange={(event) => setDays(Number(event.target.value))}
+            >
+              <option value={7}>Last 7 days</option>
+              <option value={30}>Last 30 days</option>
+              <option value={90}>Last 90 days</option>
+            </select>
+          </label>
         </CardHeader>
-        <CardContent>
-          <div className="flex h-40 items-end gap-3">
-            {WEEKLY_ACTIVITY.map((entry) => (
-              <div key={entry.day} className="flex flex-1 flex-col items-center gap-2">
-                <Tooltip content={`${entry.conversations} conversations`}>
-                  <div
-                    className="w-full rounded-t-md bg-accent transition-opacity hover:opacity-80"
-                    style={{
-                      height: `${(entry.conversations / maxActivity) * 100}%`,
-                      minHeight: 4,
-                    }}
-                  />
-                </Tooltip>
-                <span className="text-xxs text-text-tertiary">{entry.day}</span>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <StatsCard label="Repository analyses" value={periodRepositories} />
+            <StatsCard label="Chat messages" value={periodMessages} />
+            <StatsCard
+              label="AI tokens"
+              value={formatNumberCompact(analytics.totalTokens)}
+            />
+            <StatsCard label="API requests" value={formatNumberCompact(periodRequests)} />
+            <StatsCard
+              label="Estimated AI cost"
+              value={formatCurrency(analytics.totalCostUsd)}
+            />
+          </div>
+          <div className="flex items-center gap-4 text-xs text-text-secondary">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-accent" />
+              Repository analyses
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-success" />
+              Chat messages
+            </span>
+          </div>
+          <div aria-hidden="true" className="flex h-40 items-end gap-px">
+            {series.map((point) => (
+              <div
+                key={point.date}
+                className="flex h-full flex-1 items-end justify-center gap-px"
+                title={`${dateFormatter.format(new Date(`${point.date}T00:00:00Z`))}: ${point.repositoriesAnalyzed} repository analyses, ${point.chatMessagesSent} chat messages`}
+              >
+                <div
+                  className="w-1/2 rounded-t-sm bg-accent transition-opacity hover:opacity-80"
+                  style={{
+                    height: `${(point.repositoriesAnalyzed / maxActivity) * 100}%`,
+                    minHeight: point.repositoriesAnalyzed > 0 ? 2 : 0,
+                  }}
+                />
+                <div
+                  className="w-1/2 rounded-t-sm bg-success transition-opacity hover:opacity-80"
+                  style={{
+                    height: `${(point.chatMessagesSent / maxActivity) * 100}%`,
+                    minHeight: point.chatMessagesSent > 0 ? 2 : 0,
+                  }}
+                />
               </div>
             ))}
           </div>
+          <ul className="sr-only">
+            {series.map((point) => (
+              <li key={point.date}>
+                {dateFormatter.format(new Date(`${point.date}T00:00:00Z`))}:{" "}
+                {point.repositoriesAnalyzed} repository analyses, {point.chatMessagesSent}{" "}
+                chat messages
+              </li>
+            ))}
+          </ul>
+          {series.length > 0 && (
+            <div className="flex justify-between text-xxs text-text-tertiary">
+              <span>{dateFormatter.format(new Date(`${series[0].date}T00:00:00Z`))}</span>
+              <span>
+                {dateFormatter.format(
+                  new Date(`${series[series.length - 1].date}T00:00:00Z`),
+                )}
+              </span>
+            </div>
+          )}
         </CardContent>
       </Card>
 
